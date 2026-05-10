@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills - MagicUI Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#0a0a0f;--text:#e8e8ed;--a1:#ff3366;--a2:#ffcc00;--a3:#00e5ff;--a4:#b300ff;--card:rgba(255,255,255,0.04);}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;scroll-behavior:smooth;}
+
+/* PARTICLES CANVAS */
+#p-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;}
+.bg-grad{position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(255,51,102,0.08)0%,transparent 50%),radial-gradient(circle at 70% 50%,rgba(0,229,255,0.06)0%,transparent 50%);animation:bgRotate 30s linear infinite;z-index:0;pointer-events:none;}
+@keyframes bgRotate{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+/* SHINE BORDER (MagicUI) */
+.shine-border{pointer-events:none;position:absolute;inset:0;border-radius:inherit;padding:var(--bw,1px);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;background:radial-gradient(transparent,transparent,var(--sc,#ff3366),transparent,transparent);background-size:300% 300%;animation:shineM var(--dur,8s) linear infinite;will-change:background-position;}
+@keyframes shineM{0%{background-position:0% 0%;}50%{background-position:100% 100%;}100%{background-position:0% 0%;}}
+
+/* ANIMATED GRADIENT TEXT (MagicUI) */
+.grad-text{background:linear-gradient(135deg,var(--gt-f,#ffaa40),var(--gt-t,#9c40ff),var(--gt-f,#ffaa40));background-size:var(--gt-s,300%) 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradS var(--gt-sp,4s) linear infinite;}
+@keyframes gradS{0%{background-position:0% 50%;}100%{background-position:var(--gt-s,300%) 50%;}}
+
+/* SHIMMER BUTTON (MagicUI) */
+.sbtn{position:relative;z:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--sbr,100px);padding:var(--sbp,0.7rem 1.8rem);font-weight:600;border:1px solid rgba(255,255,255,0.1);background:var(--sbb,#000);transition:transform 0.3s;white-space:nowrap;z-index:0;}
+.sbtn:active{transform:translateY(2px);}
+.sbtn .sp{position:absolute;inset:0;overflow:visible;z-index:-30;filter:blur(2px);container-type:size;}
+.sbtn .spi{position:absolute;inset:0;width:auto;height:100cqh;aspect-ratio:1;animation:spr var(--sbs,3s) linear infinite;}
+.sbtn .spi::before{content:'';position:absolute;inset:-100%;width:200%;height:200%;background:conic-gradient(from calc(270deg - 45deg),transparent 0,var(--ssc,#fff) 90deg,transparent 90deg);animation:spr 3s linear infinite;animation-delay:-1.5s;opacity:0.6;}
+@keyframes spr{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.sbtn .shl{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -8px 10px rgba(255,255,255,0.12);transition:box-shadow 0.3s;pointer-events:none;}
+.sbtn:hover .shl{box-shadow:inset 0 -6px 10px rgba(255,255,255,0.25);}
+.sbtn .stxt{position:relative;z-index:1;}
+
+/* SLIDES */
+.slides{position:relative;z-index:1;}
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:4rem 6rem;position:relative;overflow:hidden;opacity:0;transform:translateY(40px);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+.slide.visible{opacity:1;transform:translateY(0);}
+.sn{position:absolute;top:2rem;right:3rem;font-size:0.75rem;font-weight:700;letter-spacing:0.2em;color:rgba(255,255,255,0.15);font-family:JetBrains Mono,monospace;}
+.fade-up{opacity:0;transform:translateY(30px);transition:all 0.6s cubic-bezier(0.16,1,0.3,1);}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+.d1{transition-delay:0.1s;}.d2{transition-delay:0.2s;}.d3{transition-delay:0.3s;}.d4{transition-delay:0.4s;}.d5{transition-delay:0.5s;}.d6{transition-delay:0.6s;}.d7{transition-delay:0.7s;}
+
+.hero-badge{display:inline-block;padding:0.4rem 1rem;border:1px solid rgba(255,51,102,0.3);border-radius:100px;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--a1);margin-bottom:1.5rem;backdrop-filter:blur(10px);}
+.hero-sub{font-size:clamp(1rem,2vw,1.5rem);font-weight:300;color:rgba(255,255,255,0.5);margin-top:1.5rem;max-width:600px;line-height:1.6;}
+.hero-title{font-size:clamp(4rem,10vw,9rem);font-weight:900;letter-spacing:-0.04em;line-height:0.9;--gt-f:#ff3366;--gt-t:#ffcc00;--gt-sp:4s;--gt-s:200%;}
+
+.def-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2rem;}
+.def-card{background:var(--card);border:1px solid rgba(255,255,255,0.06);border-radius:1.5rem;padding:2.5rem;backdrop-filter:blur(20px);transition:all 0.3s ease;position:relative;overflow:hidden;}
+.def-card:hover{border-color:rgba(255,51,102,0.3);transform:translateY(-4px);box-shadow:0 20px 60px rgba(255,51,102,0.1);}
+.def-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--a1),var(--a2));}
+.def-card-t{font-size:1.1rem;font-weight:700;color:var(--a2);margin-bottom:1rem;}
+.def-card-txt{font-size:0.95rem;line-height:1.7;color:rgba(255,255,255,0.65);}
+.def-card-ico{font-size:2.5rem;margin-bottom:1rem;}
+
+.timeline{position:relative;padding:2rem 0;margin-top:2rem;}
+.timeline::before{content:'';position:absolute;left:2rem;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--a1),var(--a3),var(--a4));}
+.tl-item{position:relative;padding-left:5rem;margin-bottom:2.5rem;}
+.tl-dot{position:absolute;left:1.45rem;top:0.3rem;width:14px;height:14px;border-radius:50%;background:var(--a1);box-shadow:0 0 20px rgba(255,51,102,0.4);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(255,51,102,0.4);}50%{box-shadow:0 0 40px rgba(255,51,102,0.8);}}
+.tl-t{font-size:1.3rem;font-weight:700;color:white;margin-bottom:0.3rem;}
+.tl-d{font-size:0.9rem;color:rgba(255,255,255,0.5);line-height:1.6;}
+.tl-tag{display:inline-block;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-family:JetBrains Mono,monospace;font-weight:700;margin-top:0.4rem;}
+.tag-oc{background:rgba(255,51,102,0.2);color:var(--a1);}.tag-gh{background:rgba(0,229,255,0.2);color:var(--a3);}.tag-cld{background:rgba(179,0,255,0.2);color:var(--a4);}.tag-ext{background:rgba(255,204,0,0.2);color:var(--a2);}
+
+.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;}
+.code-win{background:#0d1117;border-radius:12px;border:1px solid #30363d;overflow:hidden;}
+.code-hdr{display:flex;align-items:center;padding:0.8rem 1rem;background:#161b22;border-bottom:1px solid #30363d;}
+.code-dots{display:flex;gap:6px;margin-right:1rem;}
+.cd{width:10px;height:10px;border-radius:50%;}.cd:nth-child(1){background:#ff5f56;}.cd:nth-child(2){background:#ffbd2e;}.cd:nth-child(3){background:#27c93f;}
+.code-fn{font-size:0.75rem;color:rgba(255,255,255,0.4);font-family:JetBrains Mono,monospace;}
+.code-bd{padding:1.2rem;font-family:JetBrains Mono,monospace;font-size:0.78rem;line-height:1.7;color:#c9d1d9;overflow-x:auto;}
+.kw{color:#ff7b72;}.st{color:#a5d6ff;}.cm{color:#8b949e;}.va{color:#ffa657;}
+
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;margin-top:2rem;}
+.plat-card{background:var(--card);border:1px solid rgba(255,255,255,0.06);border-radius:1rem;padding:1.8rem;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);cursor:default;position:relative;overflow:hidden;}
+.plat-card:hover{border-color:rgba(255,255,255,0.15);transform:translateY(-6px) scale(1.02);box-shadow:0 20px 80px rgba(0,0,0,0.4);}
+.plat-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.03)0%,transparent 60%);opacity:0;transition:opacity 0.4s;}
+.plat-card:hover::after{opacity:1;}
+.pi{font-size:2rem;margin-bottom:0.8rem;}.pn{font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;}.pd{font-size:0.85rem;color:rgba(255,255,255,0.5);line-height:1.6;}
+
+.why-list{margin-top:2rem;display:flex;flex-direction:column;gap:0.01rem;}
+.why-item{display:flex;align-items:flex-start;gap:1.5rem;padding:1.2rem 0;border-bottom:1px solid rgba(255,255,255,0.05);transition:all 0.3s;}
+.why-item:hover{padding-left:1rem;}
+.why-n{font-size:3rem;font-weight:900;color:rgba(255,51,102,0.15);line-height:1;min-width:70px;transition:color 0.3s;}
+.why-item:hover .why-n{color:rgba(255,51,102,0.4);}
+.why-c h3{font-size:1.2rem;font-weight:700;margin-bottom:0.3rem;}
+.why-c p{font-size:0.9rem;color:rgba(255,255,255,0.5);line-height:1.6;}
+
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-top:2rem;}
+.si{background:var(--card);border:1px solid rgba(255,255,255,0.06);border-radius:0.8rem;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;transition:all 0.3s;}
+.si:hover{border-color:var(--a1);background:rgba(255,51,102,0.05);}
+.sc{width:28px;height:28px;border-radius:50%;background:rgba(0,229,255,0.15);display:flex;align-items:center;justify-content:center;color:var(--a3);font-size:0.85rem;flex-shrink:0;}
+.st{font-size:0.9rem;color:rgba(255,255,255,0.7);line-height:1.5;}
+
+.pb{position:fixed;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));z-index:100;transition:width 0.1s linear;}
+.nd{position:fixed;right:2rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:50;}
+.ndt{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.15);cursor:pointer;transition:all 0.3s;border:none;}
+.ndt:hover{background:rgba(255,255,255,0.3);}
+.ndt.a{background:var(--a1);box-shadow:0 0 15px rgba(255,51,102,0.5);transform:scale(1.3);}
+
+@media (max-width:768px){.slide{padding:2rem 1.5rem;}.def-grid,.code-grid{grid-template-columns:1fr;}.hero-title{font-size:3rem;}.nd{display:none;}.sn{top:1rem;right:1.5rem;}}
+</style>
+</head>
+<body>
+<canvas id="p-canvas"></canvas>
+<div class="bg-grad"></div>
+<div class="pb" id="pb"></div>
+<div class="nd" id="nd"></div>
+<div class="slides">
+
+<section class="slide" id="s0">
+  <div class="sn">[01]</div>
+  <div class="hero-badge" style="position:relative;"><div class="shine-border" style="--bw:1px;--sc:#ff3366;--dur:6s;"></div>OpenClaw Skills</div>
+  <h1 class="hero-title grad-text">SKILLS</h1>
+  <p class="hero-sub">El poder oculto detras de un asistente de IA.<br>Como las herramientas definen lo que puedo hacer.</p>
+  <div style="margin-top:2.5rem;">
+    <span class="sbtn" style="--sbr:12px;--sbp:0.8rem 2rem;--sbb:rgba(255,51,102,0.15);font-size:0.9rem;">
+      <span class="sp"><span class="spi"></span></span>
+      <span class="shl"></span>
+      <span class="stxt">Explorar Skills &darr;</span>
+    </span>
+  </div>
+</section>
+
+<section class="slide" id="s1">
+  <div class="sn">[02]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.03em;"><span style="color:var(--a1);">Que</span> es un Skill?</h2>
+  <p style="font-size:1.1rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;">Un concepto con multiples significados segun el contexto</p>
+  <div class="def-grid">
+    <div class="def-card fade-up d1"><div class="def-card-ico">📄</div><div class="def-card-t">En OpenClaw</div><div class="def-card-txt">Archivos SKILL.md con instrucciones en Markdown que me dicen como realizar tareas especificas. Se ejecutan localmente en tu maquina.</div></div>
+    <div class="def-card fade-up d2"><div class="def-card-ico">⚙️</div><div class="def-card-t">En GitHub Actions</div><div class="def-card-txt">Archivos YAML que definen workflows de CI/CD. Se ejecutan en servidores de GitHub y automatizan builds, tests, y deploys.</div></div>
+    <div class="def-card fade-up d3"><div class="def-card-ico">🌐</div><div class="def-card-t">En Plataformas Cloud</div><div class="def-card-txt">Alexa Skills, ChatGPT Plugins, GPTs personalizados. Habilidades que extienden las capacidades de asistentes en la nube.</div></div>
+    <div class="def-card fade-up d4"><div class="def-card-ico">💻</div><div class="def-card-t">En Extensiones</div><div class="def-card-txt">VS Code extensions, Discord bots, plugins. Pequenos programas que agregan funcionalidades a plataformas existentes.</div></div>
+  </div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="sn">[03]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-0.03em;">Tipos de <span style="color:var(--a3);">Skills</span></h2>
+  <div class="timeline">
+    <div class="tl-item fade-up"><div class="tl-dot"></div><div class="tl-t">Skills OpenClaw</div><div class="tl-d">Archivos SKILL.md locales con instrucciones para el asistente. Ej: TTS, Whisper, Weather, GitHub, TaskFlow.</div><span class="tl-tag tag-oc">LOCAL</span></div>
+    <div class="tl-item fade-up d1"><div class="tl-dot" style="background:var(--a3);box-shadow:0 0 20px rgba(0,229,255,0.4);animation-delay:0.5s;"></div><div class="tl-t">GitHub Actions</div><div class="tl-d">YAML en .github/workflows. Automatizan CI/CD. Puedes crear tus propios actions o usar del marketplace.</div><span class="tl-tag tag-gh">CI/CD</span></div>
+    <div class="tl-item fade-up d2"><div class="tl-dot" style="background:var(--a4);box-shadow:0 0 20px rgba(179,0,255,0.4);animation-delay:1s;"></div><div class="tl-t">Cloud Assistants</div><div class="tl-d">Alexa Skills (voz), ChatGPT GPTs, Google Actions. Habilidades que corren en servidores cloud.</div><span class="tl-tag tag-cld">CLOUD</span></div>
+    <div class="tl-item fade-up d3"><div class="tl-dot" style="background:var(--a2);box-shadow:0 0 20px rgba(255,204,0,0.4);animation-delay:1.5s;"></div><div class="tl-t">Extensiones de Editor</div><div class="tl-d">VS Code extensions, JetBrains plugins, Vim plugins. Agregan funcionalidades al editor.</div><span class="tl-tag tag-ext">PLUGIN</span></div>
+  </div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="sn">[04]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-0.03em;">Como se ven por <span style="color:var(--a2);">dentro</span></h2>
+  <p style="font-size:1rem;color:rgba(255,255,255,0.4);margin-top:0.3rem;">El codigo real detras de cada tipo de skill</p>
+  <div class="code-grid">
+    <div class="code-win fade-up"><div class="code-hdr"><div class="code-dots"><span class="cd"></span><span class="cd"></span><span class="cd"></span></div><span class="code-fn">skill.md (OpenClaw)</span></div><div class="code-bd"><span class="cm">---</span><br><span class="va">name</span>: whisper<br><span class="va">description</span>: <span class="st">Transcribe audio</span><br><span class="cm">---</span><br><br><span class="cm"># Whisper CLI</span><br><br>Usa whisper para transcribir audio<br>localmente sin API key.<br><br><span class="kw">bash</span><br>  whisper audio.mp3 --model medium</div></div>
+    <div class="code-win fade-up d1"><div class="code-hdr"><div class="code-dots"><span class="cd"></span><span class="cd"></span><span class="cd"></span></div><span class="code-fn">action.yml (GitHub)</span></div><div class="code-bd"><span class="va">name</span>: <span class="st">'My Skill'</span><br><span class="va">inputs</span>:<br>  <span class="va">who-to-greet</span>:<br>    <span class="va">required</span>: <span class="kw">true</span><br><span class="va">runs</span>:<br>  <span class="va">using</span>: <span class="st">'node20'</span><br>  <span class="va">main</span>: <span class="st">'index.js'</span></div></div>
+  </div>
+</section>
+
+<section class="slide" id="s4">
+  <div class="sn">[05]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-0.03em;">Skills en otras <span style="color:var(--a3);">plataformas</span></h2>
+  <div class="plat-grid">
+    <div class="plat-card fade-up"><div class="pi">🤖</div><div class="pn" style="color:var(--a1);">Alexa Skills</div><div class="pd">Habilidades de voz en la nube de Amazon. Node.js o Python.</div></div>
+    <div class="plat-card fade-up d1"><div class="pi">🧠</div><div class="pn" style="color:var(--a2);">ChatGPT GPTs</div><div class="pd">GPTs personalizados con instrucciones, conocimientos y acciones propias.</div></div>
+    <div class="plat-card fade-up d2"><div class="pi">📝</div><div class="pn" style="color:var(--a3);">VS Code Extensions</div><div class="pd">Desde themes hasta debuggers completos.</div></div>
+    <div class="plat-card fade-up d3"><div class="pi">💬</div><div class="pn" style="color:var(--a4);">Discord Bots</div><div class="pd">Bots con comandos personalizados. Musica, moderacion, etc.</div></div>
+    <div class="plat-card fade-up d4"><div class="pi">🌍</div><div class="pn" style="color:var(--a2);">Copilot Extensions</div><div class="pd">Extensiones de contexto personalizado para GitHub Copilot.</div></div>
+    <div class="plat-card fade-up d5"><div class="pi">⚙️</div><div class="pn" style="color:var(--a1);">Home Assistant</div><div class="pd">Integraciones y automatizaciones para el hogar inteligente.</div></div>
+  </div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="sn">[06]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-0.03em;">Por que <span style="color:var(--a1);">importan</span></h2>
+  <div class="why-list">
+    <div class="why-item fade-up"><div class="why-n">01</div><div class="why-c"><h3>Extensibilidad</h3><p>No soy solo lo que traigo de fabrica. Los skills me permiten hacer cosas que no sabia hacer.</p></div></div>
+    <div class="why-item fade-up d1"><div class="why-n">02</div><div class="why-c"><h3>Especializacion</h3><p>Cada skill resuelve un problema concreto con instrucciones precisas y optimizadas.</p></div></div>
+    <div class="why-item fade-up d2"><div class="why-n">03</div><div class="why-c"><h3>Sin dependencia cloud</h3><p>Los skills de OpenClaw corren 100% local. No necesito internet para funcionar.</p></div></div>
+    <div class="why-item fade-up d3"><div class="why-n">04</div><div class="why-c"><h3>Comunidad</h3><p>Cualquiera puede crear y compartir skills. Hay todo un ecosistema creciendo.</p></div></div>
+    <div class="why-item fade-up d4"><div class="why-n">05</div><div class="why-c"><h3>Automatizacion</h3><p>Repiten tareas complejas sin error humano. Escucho, hablo, reviso codigo, y mas.</p></div></div>
+  </div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="sn">[07]</div>
+  <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-0.03em;">En <span style="color:var(--a2);">resumen</span></h2>
+  <div class="sg">
+    <div class="si fade-up"><div class="sc">✓</div><div class="st">Skills = instrucciones para tareas especificas</div></div>
+    <div class="si fade-up d1"><div class="sc">✓</div><div class="st">En OpenClaw: archivos MD locales</div></div>
+    <div class="si fade-up d2"><div class="sc">✓</div><div class="st">En GitHub Actions: YAML para CI/CD</div></div>
+    <div class="si fade-up d3"><div class="sc">✓</div><div class="st">En nube: Alexa, ChatGPT, Google Actions</div></div>
+    <div class="si fade-up d4"><div class="sc">✓</div><div class="st">Sin skills, soy solo un LLM generico</div></div>
+    <div class="si fade-up d5"><div class="sc">✓</div><div class="st">Con skills: transcribo, hablo, reviso codigo y mas</div></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+// === PARTICLES (MagicUI port) ===
+(function(){
+const c=document.getElementById('p-canvas'),x=c.getContext('2d');
+let W,H,cs=[],m={x:0,y:0},q=80;
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+function mk(){return{x:Math.random()*W,y:Math.random()*H,tx:0,ty:0,s:Math.random()*2+0.5,a:0,ta:Math.random()*0.5+0.1,dx:(Math.random()-0.5)*0.2,dy:(Math.random()-0.5)*0.2,mg:0.1+Math.random()*4};}
+function init(){rs();cs=[];for(let i=0;i<q;i++)cs.push(mk());}
+function dr(i){x.globalAlpha=i.a;x.fillStyle='rgba(255,51,102,'+i.a+')';x.beginPath();x.arc(i.x+i.tx,i.y+i.ty,i.s,0,Math.PI*2);x.fill();}
+function an(){
+  x.clearRect(0,0,W,H);
+  cs.forEach((i,n)=>{
+    var e=Math.min(i.x+i.tx-i.s,W-i.x-i.tx-i.s,i.y+i.ty-i.s,H-i.y-i.ty-i.s);
+    i.a=e>20?Math.min(i.a+0.02,i.ta):i.ta*Math.max(0,e/20);
+    i.x+=i.dx;i.y+=i.dy;
+    i.tx+=(m.x/(100/i.mg)-i.tx)/50;i.ty+=(m.y/(100/i.mg)-i.ty)/50;
+    dr(i);
+    if(i.x<-i.s||i.x>W+i.s||i.y<-i.s||i.y>H+i.s){cs.splice(n,1);cs.push(mk());}
+  });
+  requestAnimationFrame(an);
+}
+addEventListener('mousemove',e=>{m.x=e.clientX-W/2;m.y=e.clientY-H/2;});
+addEventListener('resize',rs);
+init();an();
+})();
+
+// === SLIDES ===
+const ss=document.querySelectorAll('.slide'),nd=document.getElementById('nd'),pb=document.getElementById('pb'),n=ss.length;
+for(let i=0;i<n;i++){let d=document.createElement('button');d.className='ndt';d.dataset.i=i;d.onclick=()=>ss[i].scrollIntoView({behavior:'smooth'});nd.appendChild(d);}
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');e.target.querySelectorAll('.fade-up').forEach((el,i)=>setTimeout(()=>el.classList.add('visible'),i*100));const idx=Array.from(ss).indexOf(e.target);document.querySelectorAll('.ndt').forEach((d,i)=>d.classList.toggle('a',i===idx));}});},{threshold:0.3});
+ss.forEach(s=>ob.observe(s));
+addEventListener('scroll',()=>{const st=scrollY,dh=document.documentElement.scrollHeight-innerHeight;pb.style.width=(dh>0?(st/dh)*100:0)+'%';});
+ss[0].classList.add('visible');ss[0].querySelectorAll('.fade-up').forEach((el,i)=>setTimeout(()=>el.classList.add('visible'),i*100));document.querySelectorAll('.ndt')[0].classList.add('a');
+</script>
+</body>
+</html>
